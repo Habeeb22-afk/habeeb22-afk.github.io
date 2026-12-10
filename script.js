@@ -26,3 +26,18 @@ const observer = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: "-40% 0px -55% 0px" });
 document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
+
+// 4. Scale the live previews so they always fill their card
+function fitPreviews() {
+  document.querySelectorAll(".view").forEach((v) => {
+    const f = v.querySelector("iframe");
+    f.style.transform = "scale(" + v.clientWidth / 1280 + ")";
+  });
+}
+fitPreviews();
+addEventListener("resize", fitPreviews);
+
+// 5. Back-to-top arrow
+const topBtn = document.getElementById("top");
+addEventListener("scroll", () => topBtn.classList.toggle("show", scrollY > 400), { passive: true });
+topBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
