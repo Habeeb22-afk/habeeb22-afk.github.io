@@ -41,3 +41,39 @@ addEventListener("resize", fitPreviews);
 const topBtn = document.getElementById("top");
 addEventListener("scroll", () => topBtn.classList.toggle("show", scrollY > 400), { passive: true });
 topBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+// 6. Contact form: send without leaving the page
+const form = document.getElementById("contact-form");
+if (form) {
+  const status = document.getElementById("form-status");
+  const send = form.querySelector("button");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    send.disabled = true;
+    send.textContent = "Sending...";
+    status.textContent = "";
+    status.className = "form-status";
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" }
+      });
+      let data = {};
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok || !data.success) {
+        console.error("Web3Forms:", res.status, data);
+        throw new Error(data.message || "request failed");
+      }
+      form.reset();
+      status.textContent = "Thanks! Your message was sent. I will reply soon.";
+      status.className = "form-status ok";
+    } catch (err) {
+      status.textContent = "Something went wrong (" + err.message + "). Please email me directly instead.";
+      status.className = "form-status err";
+    } finally {
+      send.disabled = false;
+      send.textContent = "Send message";
+    }
+  });
+}
